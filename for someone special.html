@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Pengaturan Thumbnail Link Preview untuk WhatsApp & Media Sosial -->
+    <meta property="og:title" content="Sebuah Pesan Untukmu ✨" />
+    <meta property="og:description" content="Coba klik bintang di tengah langit malam ini..." />
+    <meta property="og:image" content="https://casaindonesia.com/lkgallery/teaser/teaser-maison-travaux_49_20250515144654kfx6ag.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:type" content="website" />
+    <title>for someone special</title>
+    <!-- Memuat Tailwind CSS untuk tata letak responsif dan utilitas -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Memuat Google Fonts untuk tipografi estetis -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <!-- Memuat Tone.js untuk efek suara lembut tanpa file audio eksternal -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    
+    <style>
+        /* Pengaturan Dasar & Tipografi */
+        :root {
+            --sky-top: #040612;
+            --sky-mid: #0c1430;
+            --sky-bottom: #191d45;
+            --star-gold: #ffe999;
+            --star-glow: rgba(255, 226, 122, 0.75);
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: radial-gradient(ellipse at bottom, var(--sky-bottom) 0%, var(--sky-mid) 50%, var(--sky-top) 100%);
+            color: #f8fafc;
+        }
+
+        .font-serif-elegant {
+            font-family: 'Cormorant Garamond', serif;
+        }
+
+        /* Canvas Latar Belakang (Bintang & Meteor) */
+        #skyCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* Bulan Sabit Estetis */
+        .moon-container {
+            position: fixed;
+            top: 8%;
+            right: 10%;
+            width: 85px;
+            height: 85px;
+            z-index: 2;
+            pointer-events: none;
+            animation: floatMoon 8s ease-in-out infinite;
+        }
+
+        @media (min-width: 768px) {
+            .moon-container {
+                top: 10%;
+                right: 14%;
+                width: 115px;
+                height: 115px;
+            }
+        }
+
+        .crescent-moon {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            box-shadow: -18px 14px 0 0 #fef6d8;
+            filter: drop-shadow(0 0 22px rgba(254, 246, 216, 0.55));
+            transform: rotate(-15deg);
+        }
+
+        @keyframes floatMoon {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(2deg); }
+        }
+
+        /* Siluet Bukit & Pepohonan di Bagian Bawah */
+        .horizon-silhouette {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 18vh;
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        /* Bintang Utama Interaktif di Tengah Layar */
+        .main-star-wrapper {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .main-star-wrapper.hidden-star {
+            opacity: 0;
+            transform: scale(0.3);
+            pointer-events: none;
+        }
+
+        .star-button {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            animation: pulseStar 3s infinite ease-in-out;
+        }
+
+        .star-button:hover {
+            transform: scale(1.15);
+        }
+
+        .star-button:active {
+            transform: scale(0.92);
+        }
+
+        /* Lingkaran Aura Cahaya di Belakang Bintang */
+        .star-aura {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 233, 153, 0.45) 0%, rgba(255, 215, 100, 0.1) 55%, transparent 75%);
+            animation: expandAura 3s infinite ease-in-out;
+        }
+
+        .star-svg {
+            width: 82px;
+            height: 82px;
+            filter: drop-shadow(0 0 18px var(--star-glow)) drop-shadow(0 0 35px rgba(255, 200, 80, 0.6));
+            z-index: 2;
+        }
+
+        @keyframes pulseStar {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.08) rotate(4deg); }
+        }
+
+        @keyframes expandAura {
+            0%, 100% { transform: scale(1); opacity: 0.7; }
+            50% { transform: scale(1.45); opacity: 1; }
+        }
+
+        .hint-badge {
+            margin-top: 14px;
+            padding: 6px 16px;
+            border-radius: 9999px;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 233, 153, 0.25);
+            color: #fef3c7;
+            font-size: 0.85rem;
+            letter-spacing: 0.04em;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            animation: floatHint 2.5s infinite ease-in-out;
+        }
+
+        @keyframes floatHint {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-4px); }
+        }
+
+        /* Kontainer Roket */
+        #rocketContainer {
+            position: fixed;
+            top: 26%;
+            left: -180px;
+            z-index: 20;
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+            will-change: transform, left, top;
+        }
+
+        .rocket-flame {
+            transform-origin: right center;
+            animation: flickerFlame 0.12s infinite alternate;
+        }
+
+        @keyframes flickerFlame {
+            0% { transform: scaleX(0.85) scaleY(0.95); opacity: 0.85; }
+            100% { transform: scaleX(1.2) scaleY(1.05); opacity: 1; }
+        }
+
+        /* Amplop Melayang Turun dari Roket */
+        #fallingEnvelope {
+            position: fixed;
+            top: 28%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.4);
+            z-index: 25;
+            opacity: 0;
+            pointer-events: none;
+            will-change: top, transform, opacity;
+        }
+
+        .envelope-body {
+            width: 110px;
+            height: 76px;
+            background: linear-gradient(135deg, #fffdf9 0%, #f3e8d8 100%);
+            border-radius: 8px;
+            position: relative;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.45), 0 0 25px rgba(255, 233, 153, 0.5);
+            overflow: hidden;
+            border: 1px solid #e6d5bc;
+        }
+
+        /* Lipatan Amplop */
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 55px solid transparent;
+            border-right: 55px solid transparent;
+            border-top: 44px solid #e8d5b7;
+            transform-origin: top;
+            transition: transform 0.6s ease;
+            z-index: 3;
+        }
+
+        .envelope-body.opened .envelope-flap {
+            transform: rotateX(180deg);
+        }
+
+        .envelope-seal {
+            position: absolute;
+            top: 32px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 22px;
+            height: 22px;
+            background: #e11d48;
+            border-radius: 50%;
+            z-index: 4;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 11px;
+            box-shadow: 0 2px 6px rgba(225, 29, 72, 0.5);
+            transition: opacity 0.3s ease;
+        }
+
+        .envelope-body.opened .envelope-seal {
+            opacity: 0;
+        }
+
+        /* Kartu Surat Utama (Modal Estetis) */
+        #letterModal {
+            position: fixed;
+            inset:0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.25rem;
+            background: rgba(4, 6, 18, 0.55);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.6s ease;
+        }
+
+        #letterModal.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .letter-card {
+            position: relative;
+            width: 75%;
+            max-width: 420px;
+            background: linear-gradient(165deg, #fffcf7 0%, #f9f1e4 100%);
+            color: #292524;
+            border-radius: 20px;
+            padding: 2.25rem 1.75rem;
+            box-shadow: 
+                0 25px 60px -12px rgba(0, 0, 0, 0.7),
+                0 0 40px rgba(255, 233, 153, 0.25),
+                inset 0 0 0 1px rgba(214, 195, 165, 0.6);
+            transform: translateY(30px) scale(0.9);
+            transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+            text-align: center;
+        }
+
+        #letterModal.active .letter-card {
+            transform: translateY(0) scale(1);
+        }
+
+        /* Bingkai Garis Tipis di Dalam Kertas Surat */
+        .letter-inner-border {
+            border: 1px solid rgba(180, 155, 120, 0.35);
+            border-radius: 14px;
+            padding: 1.75rem 1.25rem;
+            position: relative;
+        }
+
+        /* Efek Kilau Partikel saat Bintang Diklik */
+        .sparkle-particle {
+            position: fixed;
+            pointer-events: none;
+            border-radius: 50%;
+            z-index: 15;
+            animation: burstParticle 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes burstParticle {
+            0% {
+                transform: translate(0, 0) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--tx), var(--ty)) scale(0);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen relative">
+
+    <!-- Canvas untuk Bintang Berkelip & Bintang Jatuh (Meteor) -->
+    <canvas id="skyCanvas"></canvas>
+
+    <!-- Bulan Sabit Bersinar -->
+    <div class="moon-container" aria-hidden="true">
+        <div class="crescent-moon"></div>
+    </div>
+
+    <!-- Siluet Bukit Malam di Bagian Bawah -->
+    <svg class="horizon-silhouette" viewBox="0 0 1440 220" preserveAspectRatio="none" aria-hidden="true">
+        <path fill="#050814" fill-opacity="0.75" d="M0,160 C320,90 540,190 880,130 C1140,85 1320,145 1440,125 L1440,220 L0,220 Z"></path>
+        <path fill="#020308" d="M0,185 C260,140 480,210 780,165 C1060,125 1280,190 1440,160 L1440,220 L0,220 Z"></path>
+    </svg>
+
+    <!-- Kontrol Audio Minimalis di Pojok Kiri Atas -->
+    <button id="soundToggle" class="fixed top-5 left-5 z-30 flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 backdrop-blur-md text-xs text-slate-200 transition cursor-pointer" title="Aktifkan/Matikan Suara">
+        <span id="soundIcon">🔇</span>
+        <span id="soundLabel" class="hidden sm:inline">Suara: Mati</span>
+    </button>
+
+    <!-- Bintang Utama Besar di Tengah Layar -->
+    <main id="mainStarContainer" class="main-star-wrapper">
+        <button id="bigStarBtn" class="star-button" aria-label="Klik bintang besar ini">
+            <div class="star-aura"></div>
+            <!-- SVG Bintang 4-Sudut & 8-Sudut Estetis -->
+            <svg class="star-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <radialGradient id="starCoreGrad" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stop-color="#FFFFFF"/>
+                        <stop offset="45%" stop-color="#FFF3B0"/>
+                        <stop offset="100%" stop-color="#F59E0B"/>
+                    </radialGradient>
+                </defs>
+                <!-- Sinar diagonal kecil -->
+                <path d="M50 18 L55 45 L82 50 L55 55 L50 82 L45 55 L18 50 L45 45 Z" fill="#FDE68A" opacity="0.65"/>
+                <!-- Bintang utama berkilau -->
+                <path d="M50 2 C53 36, 64 47, 98 50 C64 53, 53 64, 50 98 C47 64, 36 53, 2 50 C36 47, 47 36, 50 2 Z" fill="url(#starCoreGrad)"/>
+                <!-- Titik pusat putih terang -->
+                <circle cx="50" cy="50" r="8" fill="#FFFFFF"/>
+            </svg>
+        </button>
+        <div class="hint-badge">
+            ✨ Klik bintang ini
+        </div>
+    </main>
+
+    <!-- Roket Luar Angkasa (Terbang Melintasi Layar) -->
+    <div id="rocketContainer" aria-hidden="true">
+        <svg width="130" height="70" viewBox="0 0 140 75" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Api Ekor Roket -->
+            <g class="rocket-flame">
+                <path d="M36 28 C15 24, 4 37.5, 4 37.5 C4 37.5, 15 51, 36 47 Z" fill="#F97316"/>
+                <path d="M36 31 C22 29, 14 37.5, 14 37.5 C14 37.5, 22 46, 36 44 Z" fill="#FDE047"/>
+            </g>
+            <!-- Sirip Atas & Bawah -->
+            <path d="M48 22 L32 8 L64 22 Z" fill="#E11D48"/>
+            <path d="M48 53 L32 67 L64 53 Z" fill="#E11D48"/>
+            <!-- Badan Roket -->
+            <path d="M38 22 C65 16, 102 22, 128 37.5 C102 53, 65 59, 38 53 C34 43, 34 32, 38 22 Z" fill="#F8FAFC"/>
+            <!-- Bayangan Halus Badan Roket -->
+            <path d="M38 37.5 L128 37.5 C102 53, 65 59, 38 53 C36 48, 36 42, 38 37.5 Z" fill="#E2E8F0"/>
+            <!-- Ujung Hidung Roket -->
+            <path d="M104 25.5 C114 29, 122 33, 128 37.5 C122 42, 114 46, 104 49.5 C107 41.5, 107 33.5, 104 25.5 Z" fill="#E11D48"/>
+            <!-- Jendela Kaca Bulat -->
+            <circle cx="78" cy="37.5" r="10" fill="#38BDF8" stroke="#94A3B8" stroke-width="2.5"/>
+            <path d="M74 33 A 5 5 0 0 1 81 33" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+            <!-- Knalpot Roket -->
+            <rect x="33" y="27" width="6" height="21" rx="2" fill="#475569"/>
+        </svg>
+    </div>
+
+    <!-- Amplop yang Dijatuhkan Roket -->
+    <div id="fallingEnvelope" aria-hidden="true">
+        <div id="envelopeInner" class="envelope-body">
+            <div class="envelope-flap"></div>
+            <div class="envelope-seal">❤</div>
+        </div>
+    </div>
+
+    <!-- Kartu Surat Terbuka ("maaf atas segalanya") -->
+    <div id="letterModal" role="dialog" aria-modal="true" aria-labelledby="letterHeading">
+        <div class="letter-card">
+            <div class="letter-inner-border">
+                <!-- Ikon Bintang Kecil Hiasan -->
+                <div class="flex justify-center mb-3 text-amber-500">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/>
+                    </svg>
+                </div>
+
+                <p class="text-xs uppercase tracking-[0.2em] text-stone-400 mb-3 font-medium">
+                    something special for you
+                </p>
+
+                <h1 id="letterHeading" class="font-serif-elegant text-3xl sm:text-4xl font-bold text-stone-800 leading-snug my-4">
+                    “Makasih banyak ya sudah jadi teman yang selalu ada dan bikin hari-hari terasa jauh lebih enteng.
+                     Sama kakak, rasanya nyaman banget buat jadi diri sendiri tanpa perlu berpura-pura.
+                     Semoga kakak di kelilingi orang-orang yg baik dan dilancarkan segala urusan kakak.”
+                </h1>
+
+                <p class="text-sm text-stone-600 leading-relaxed mb-6 font-light">
+                    Seperti bintang yang tetap bersinar di tengah gelapnya malam, semoga pesan ini sampai kepada kak fatya.
+                </p>
+
+                <!-- Garis Pemisah -->
+                <div class="w-16 h-px bg-stone-300 mx-auto mb-6"></div>
+
+                <!-- Tombol Aksi -->
+                <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                    <button id="replayBtn" class="px-5 py-2.5 rounded-full bg-stone-800 hover:bg-stone-900 text-amber-50 text-sm font-medium transition shadow-md cursor-pointer">
+                        ✨ Ulangi Animasi
+                    </button>
+                    <button id="closeModalBtn" class="px-5 py-2.5 rounded-full bg-stone-200/80 hover:bg-stone-300 text-stone-700 text-sm font-medium transition cursor-pointer">
+                        Tutup Surat
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * 1. SISTEM AUDIO LEMBUT (TONE.JS) - OPSIONAL & INTERAKTIF
+         * ============================================================================
+         */
+        let soundEnabled = false;
+        let synth = null;
+
+        const soundToggle = document.getElementById('soundToggle');
+        const soundIcon = document.getElementById('soundIcon');
+        const soundLabel = document.getElementById('soundLabel');
+
+        async function initAudio() {
+            if (!synth && typeof Tone !== 'undefined') {
+                await Tone.start();
+                synth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: 'sine' },
+                    envelope: { attack: 0.08, decay: 0.4, sustain: 0.3, release: 1.5 }
+                }).toDestination();
+                synth.volume.value = -10;
+            }
+        }
+
+        soundToggle.addEventListener('click', async () => {
+            soundEnabled = !soundEnabled;
+            if (soundEnabled) {
+                await initAudio();
+                soundIcon.textContent = '🔊';
+                soundLabel.textContent = 'Suara: Aktif';
+                playChime(['C5', 'E5', 'G5']);
+            } else {
+                soundIcon.textContent = '🔇';
+                soundLabel.textContent = 'Suara: Mati';
+            }
+        });
+
+        function playChime(notes, duration = '8n') {
+            if (!soundEnabled || !synth) return;
+            try {
+                const now = Tone.now();
+                notes.forEach((note, idx) => {
+                    synth.triggerAttackRelease(note, duration, now + idx * 0.12);
+                });
+            } catch (e) {
+                // Abaikan jika browser membatasi audio
+            }
+        }
+
+        /**
+         * ============================================================================
+         * 2. CANVAS LANGIT MALAM: BINTANG BERKELIP & METEOR (BINTANG JATUH)
+         * ============================================================================
+         */
+        const canvas = document.getElementById('skyCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let width = canvas.width = window.innerWidth;
+        let height = canvas.height = window.innerHeight;
+
+        let stars = [];
+        let shootingStars = [];
+
+        // Inisialisasi bintang-bintang kecil di latar belakang
+        function createStars() {
+            stars = [];
+            const starCount = Math.min(Math.floor((width * height) / 4500), 260);
+            for (let i = 0; i < starCount; i++) {
+                stars.push({
+                    x: Math.random() * width,
+                    y: Math.random() * (height * 0.88),
+                    radius: Math.random() * 1.6 + 0.4,
+                    alpha: Math.random(),
+                    twinkleSpeed: (Math.random() * 0.02 + 0.005) * (Math.random() < 0.5 ? 1 : -1),
+                    color: Math.random() > 0.8 ? '#fef08a' : '#ffffff'
+                });
+            }
+        }
+
+        // Membuat bintang jatuh / meteor estetis secara berkala
+        function spawnShootingStar() {
+            const startX = Math.random() * width * 0.85 + width * 0.1;
+            const startY = Math.random() * height * 0.35;
+            const length = Math.random() * 90 + 60;
+            const speed = Math.random() * 7 + 6;
+            const angle = Math.PI * 0.78; // Meluncur miring ke kiri bawah
+
+            shootingStars.push({
+                x: startX,
+                y: startY,
+                vx: Math.cos(angle) * speed,
+                vy: Math.sin(angle) * speed,
+                length: length,
+                opacity: 1
+            });
+        }
+
+        // Jadwal kemunculan meteor acak
+        setInterval(() => {
+            if (document.visibilityState === 'visible' && shootingStars.length < 2) {
+                spawnShootingStar();
+            }
+        }, 3200);
+
+        function animateSky() {
+            ctx.clearRect(0, 0, width, height);
+
+            // Gambar bintang berkelip
+            for (let s of stars) {
+                s.alpha += s.twinkleSpeed;
+                if (s.alpha >= 1) {
+                    s.alpha = 1;
+                    s.twinkleSpeed *= -1;
+                } else if (s.alpha <= 0.15) {
+                    s.alpha = 0.15;
+                    s.twinkleSpeed *= -1;
+                }
+
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
+                ctx.fillStyle = s.color;
+                ctx.globalAlpha = s.alpha;
+                ctx.fill();
+            }
+
+            // Gambar & perbarui posisi meteor
+            for (let i = shootingStars.length - 1; i >= 0; i--) {
+                const m = shootingStars[i];
+                m.x += m.vx;
+                m.y += m.vy;
+                m.opacity -= 0.015;
+
+                if (m.opacity <= 0 || m.x < -150 || m.y > height) {
+                    shootingStars.splice(i, 1);
+                    continue;
+                }
+
+                const tailX = m.x - (m.vx / 8) * m.length;
+                const tailY = m.y - (m.vy / 8) * m.length;
+
+                const grad = ctx.createLinearGradient(m.x, m.y, tailX, tailY);
+                grad.addColorStop(0, `rgba(255, 250, 220, ${m.opacity})`);
+                grad.addColorStop(1, 'rgba(255, 250, 220, 0)');
+
+                ctx.beginPath();
+                ctx.moveTo(m.x, m.y);
+                ctx.lineTo(tailX, tailY);
+                ctx.strokeStyle = grad;
+                ctx.lineWidth = 2;
+                ctx.lineCap = 'round';
+                ctx.globalAlpha = 1;
+                ctx.stroke();
+
+                // Kepala meteor bersinar
+                ctx.beginPath();
+                ctx.arc(m.x, m.y, 2.2, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 255, 255, ${m.opacity})`;
+                ctx.fill();
+            }
+
+            ctx.globalAlpha = 1;
+            requestAnimationFrame(animateSky);
+        }
+
+        window.addEventListener('resize', () => {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+            createStars();
+        });
+
+        /**
+         * ============================================================================
+         * 3. RANGKAIAN ANIMASI INTERAKTIF: BINTANG -> ROKET -> AMPLOP -> SURAT
+         * ============================================================================
+         */
+        const bigStarBtn = document.getElementById('bigStarBtn');
+        const mainStarContainer = document.getElementById('mainStarContainer');
+        const rocketContainer = document.getElementById('rocketContainer');
+        const fallingEnvelope = document.getElementById('fallingEnvelope');
+        const envelopeInner = document.getElementById('envelopeInner');
+        const letterModal = document.getElementById('letterModal');
+        const replayBtn = document.getElementById('replayBtn');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+
+        let isAnimating = false;
+
+        // Efek ledakan kilau kecil saat bintang diklik
+        function createStarSparkles(x, y) {
+            const colors = ['#FFFBEB', '#FDE68A', '#FBBF24', '#FFFFFF'];
+            for (let i = 0; i < 22; i++) {
+                const p = document.createElement('div');
+                p.className = 'sparkle-particle';
+                const size = Math.random() * 6 + 3;
+                const angle = (Math.PI * 2 * i) / 22 + (Math.random() * 0.3);
+                const distance = Math.random() * 90 + 40;
+
+                p.style.width = `${size}px`;
+                p.style.height = `${size}px`;
+                p.style.left = `${x}px`;
+                p.style.top = `${y}px`;
+                p.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                p.style.boxShadow = '0 0 8px #FDE68A';
+                p.style.setProperty('--tx', `${Math.cos(angle) * distance}px`);
+                p.style.setProperty('--ty', `${Math.sin(angle) * distance}px`);
+
+                document.body.appendChild(p);
+                setTimeout(() => p.remove(), 950);
+            }
+        }
+
+        // Fungsi utama menjalankan rangkaian animasi roket & surat
+        function startRocketSequence(event) {
+            if (isAnimating) return;
+            isAnimating = true;
+
+            // Ambil koordinat tengah bintang untuk partikel kilau
+            const rect = bigStarBtn.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+            createStarSparkles(centerX, centerY);
+
+            // Bunyikan nada lembut
+            playChime(['E5', 'G#5', 'B5', 'E6'], '8n');
+
+            // Sembunyikan bintang besar dengan mulus
+            mainStarContainer.classList.add('hidden-star');
+
+            // Reset posisi awal roket & amplop
+            const screenW = window.innerWidth;
+            const startX = -160;
+            const endX = screenW + 180;
+            const rocketBaseY = window.innerHeight * 0.25;
+
+            rocketContainer.style.top = `${rocketBaseY}px`;
+            rocketContainer.style.left = `${startX}px`;
+
+            fallingEnvelope.style.opacity = '0';
+            fallingEnvelope.style.top = `${rocketBaseY + 25}px`;
+            fallingEnvelope.style.left = '50%';
+            fallingEnvelope.style.transform = 'translate(-50%, -50%) scale(0.4) rotate(-12deg)';
+            envelopeInner.classList.remove('opened');
+
+            const rocketDuration = 2800; // 2.8 detik melintasi layar
+            let startTime = null;
+            let envelopeDropped = false;
+
+            function animateRocketFrame(timestamp) {
+                if (!startTime) startTime = timestamp;
+                const elapsed = timestamp - startTime;
+                const progress = Math.min(elapsed / rocketDuration, 1);
+
+                // Pergerakan horizontal roket mulus
+                const currentX = startX + (endX - startX) * progress;
+                // Sedikit gelombang melengkung ke atas-bawah agar terlihat dinamis
+                const waveY = Math.sin(progress * Math.PI) * -35;
+                const tiltAngle = Math.cos(progress * Math.PI) * -6;
+
+                rocketContainer.style.left = `${currentX}px`;
+                rocketContainer.style.transform = `translateY(${waveY}px) rotate(${tiltAngle}deg)`;
+
+                // Saat roket mencapai bagian tengah layar (sekitar 46% perjalanan)
+                if (progress >= 0.46 && !envelopeDropped) {
+                    envelopeDropped = true;
+                    dropEnvelopeSequence(rocketBaseY + waveY + 25);
+                }
+
+                if (progress < 1) {
+                    requestAnimationFrame(animateRocketFrame);
+                }
+            }
+
+            requestAnimationFrame(animateRocketFrame);
+        }
+
+        // Animasi amplop melayang turun dari roket lalu terbuka
+        function dropEnvelopeSequence(dropStartY) {
+            playChime(['A5', 'C#6'], '16n');
+
+            const targetY = window.innerHeight * 0.5;
+            const dropDuration = 1400; // 1.4 detik melayang turun
+            let dropStartTime = null;
+
+            fallingEnvelope.style.opacity = '1';
+
+            function animateDrop(timestamp) {
+                if (!dropStartTime) dropStartTime = timestamp;
+                const elapsed = timestamp - dropStartTime;
+                const p = Math.min(elapsed / dropDuration, 1);
+
+                // Easing keluar yang lembut (easeOutBack)
+                const easeOut = 1 - Math.pow(1 - p, 3);
+                const currentY = dropStartY + (targetY - dropStartY) * easeOut;
+                const swayX = Math.sin(p * Math.PI * 2) * 18;
+                const scale = 0.45 + 0.75 * easeOut;
+                const rotate = Math.sin(p * Math.PI * 2) * 8;
+
+                fallingEnvelope.style.top = `${currentY}px`;
+                fallingEnvelope.style.transform = `translate(calc(-50% + ${swayX}px), -50%) scale(${scale}) rotate(${rotate}deg)`;
+
+                if (p < 1) {
+                    requestAnimationFrame(animateDrop);
+                } else {
+                    // Buka lipatan amplop sebentar sebelum menampilkan kartu surat penuh
+                    setTimeout(() => {
+                        envelopeInner.classList.add('opened');
+                        playChime(['C5', 'E5', 'G5', 'B5'], '4n');
+                        setTimeout(() => {
+                            fallingEnvelope.style.opacity = '0';
+                            letterModal.classList.add('active');
+                            isAnimating = false;
+                        }, 550);
+                    }, 250);
+                }
+            }
+
+            requestAnimationFrame(animateDrop);
+        }
+
+        // Reset kembali ke tampilan awal bintang besar
+        function resetToInitialStar() {
+            letterModal.classList.remove('active');
+            fallingEnvelope.style.opacity = '0';
+            envelopeInner.classList.remove('opened');
+            isAnimating = false;
+
+            setTimeout(() => {
+                mainStarContainer.classList.remove('hidden-star');
+            }, 300);
+        }
+
+        // Event Listeners
+        bigStarBtn.addEventListener('click', startRocketSequence);
+
+        closeModalBtn.addEventListener('click', () => {
+            resetToInitialStar();
+        });
+
+        replayBtn.addEventListener('click', () => {
+            letterModal.classList.remove('active');
+            fallingEnvelope.style.opacity = '0';
+            envelopeInner.classList.remove('opened');
+            setTimeout(() => {
+                isAnimating = false;
+                startRocketSequence();
+            }, 350);
+        });
+
+        // Mulai render langit malam saat halaman selesai dimuat
+        window.onload = function () {
+            createStars();
+            animateSky();
+            // Luncurkan satu meteor pembuka setelah 1 detik
+            setTimeout(spawnShootingStar, 1000);
+        };
+    </script>
+</body>
+</html>
